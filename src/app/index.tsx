@@ -1,98 +1,168 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function WelcomeScreen() {
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.container}>
+      <StatusBar style="light" />
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.logoContainer}>
+          <View style={styles.logoCircle}>
+            <Text style={styles.logoText}>NCC</Text>
+          </View>
+          <Text style={styles.schoolName}>NORTHEASTERN CEBU COLLEGES</Text>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <View style={styles.hero}>
+          <Text style={styles.welcome}>WELCOME TO</Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+          <Text style={styles.title}>NCC OJT{"\n"}Management System</Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+          <Text style={styles.description}>
+            A convenient way to manage and monitor your On-the-Job Training
+            activities, student records, and accomplishments.
+          </Text>
+
+          <Pressable
+            style={styles.button}
+            onPress={() => router.push("/login")}
+          >
+            <Text style={styles.buttonText}>Get Started</Text>
+            <Text style={styles.arrow}>→</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.infoCard}>
+          <Text style={styles.infoTitle}>Your OJT Journey Starts Here</Text>
+          <Text style={styles.infoText}>
+            Access your account to manage OJT activities and stay updated with
+            your training progress.
+          </Text>
+        </View>
+
+        <Text style={styles.footer}>© Northeastern Cebu Colleges</Text>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: "#0B1730",
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  content: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 25,
+    paddingVertical: 40,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  logoContainer: {
+    alignItems: "center",
+    marginBottom: 55,
+  },
+  logoCircle: {
+    width: 85,
+    height: 85,
+    borderRadius: 50,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  logoText: {
+    color: "#0B1730",
+    fontSize: 25,
+    fontWeight: "900",
+  },
+  schoolName: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 1.5,
+    textAlign: "center",
+  },
+  hero: {
+    width: "100%",
+    maxWidth: 500,
+    alignItems: "center",
+  },
+  welcome: {
+    color: "#8EA8D8",
+    fontSize: 14,
+    fontWeight: "700",
+    letterSpacing: 3,
+    marginBottom: 15,
   },
   title: {
-    textAlign: 'center',
+    color: "#FFFFFF",
+    fontSize: 38,
+    fontWeight: "900",
+    textAlign: "center",
+    lineHeight: 46,
+    marginBottom: 20,
   },
-  code: {
-    textTransform: 'uppercase',
+  description: {
+    color: "#B8C5D9",
+    fontSize: 15,
+    lineHeight: 25,
+    textAlign: "center",
+    marginBottom: 35,
+    maxWidth: 420,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  button: {
+    width: "100%",
+    maxWidth: 320,
+    backgroundColor: "#3B82F6",
+    paddingVertical: 17,
+    paddingHorizontal: 25,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  arrow: {
+    color: "#FFFFFF",
+    fontSize: 22,
+    marginLeft: 12,
+  },
+  infoCard: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: "#142544",
+    borderRadius: 15,
+    padding: 22,
+    marginTop: 45,
+    borderWidth: 1,
+    borderColor: "#263B5E",
+  },
+  infoTitle: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "800",
+    marginBottom: 9,
+    textAlign: "center",
+  },
+  infoText: {
+    color: "#AAB9D0",
+    fontSize: 13,
+    lineHeight: 21,
+    textAlign: "center",
+  },
+  footer: {
+    color: "#71829D",
+    fontSize: 12,
+    marginTop: 35,
   },
 });
