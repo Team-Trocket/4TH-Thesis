@@ -1,6 +1,7 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -9,23 +10,78 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { useAppData } from "../../context/AppDataContext";
+import { apiRequest } from "../../services/api";
+
+interface Department {
+  id: number;
+  name: string;
+}
+
+interface Coordinator {
+  id: number;
+  name: string;
+  email: string;
+  department_id: number;
+  department?: Department | null;
+}
 
 export default function CoordinatorsScreen() {
-  const { departments, coordinators, addCoordinator } = useAppData();
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [coordinators, setCoordinators] = useState<Coordinator[]>([]);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [selectedDepartment, setSelectedDepartment] = useState("");
+  const [selectedDepartment, setSelectedDepartment] = useState<number | null>(
+    null,
+  );
   const [showDepartments, setShowDepartments] = useState(false);
 
-  const handleAddCoordinator = () => {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // Load departments and coordinators from Laravel
+  const loadData = useCallback(async () => {
+    try {
+      const [departmentResponse, coordinatorResponse] = await Promise.all([
+        apiRequest("/departments", "GET", undefined, true),
+        apiRequest("/coordinators", "GET", undefined, true),
+      ]);
+
+      setDepartments(
+        Array.isArray(departmentResponse.departments)
+          ? departmentResponse.departments
+          : [],
+      );
+
+      setCoordinators(
+        Array.isArray(coordinatorResponse.coordinators)
+          ? coordinatorResponse.coordinators
+          : [],
+      );
+    } catch (error) {
+      Alert.alert(
+        "Loading Error",
+        error instanceof Error
+          ? error.message
+          : "Unable to load coordinator information.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  // Create coordinator account through Laravel
+  const handleAddCoordinator = async () => {
     if (
       !name.trim() ||
       !email.trim() ||
       !password.trim() ||
-      !selectedDepartment
+      selectedDepartment === null
     ) {
       Alert.alert(
         "Missing Information",
@@ -42,22 +98,40 @@ export default function CoordinatorsScreen() {
       return;
     }
 
-    const added = addCoordinator(name, email, password, selectedDepartment);
+    setSaving(true);
 
-    if (!added) {
+    try {
+      await apiRequest(
+        "/coordinators",
+        "POST",
+        {
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          password: password,
+          department_id: selectedDepartment,
+        },
+        true,
+      );
+
+      setName("");
+      setEmail("");
+      setPassword("");
+      setSelectedDepartment(null);
+      setShowDepartments(false);
+
+      await loadData();
+
+      Alert.alert("Success", "Coordinator account created successfully.");
+    } catch (error) {
       Alert.alert(
         "Unable to Add Coordinator",
-        "This email may already exist. Please check your information.",
+        error instanceof Error
+          ? error.message
+          : "Please check your information and try again.",
       );
-      return;
+    } finally {
+      setSaving(false);
     }
-
-    setName("");
-    setEmail("");
-    setPassword("");
-    setSelectedDepartment("");
-
-    Alert.alert("Success", "Coordinator account created successfully.");
   };
 
   return (
@@ -149,12 +223,16 @@ export default function CoordinatorsScreen() {
           <Pressable
             style={[
               styles.addButton,
-              departments.length === 0 && styles.disabledButton,
+              (departments.length === 0 || saving) && styles.disabledButton,
             ]}
             onPress={handleAddCoordinator}
-            disabled={departments.length === 0}
+            disabled={departments.length === 0 || saving}
           >
-            <Text style={styles.addButtonText}>+ Add Coordinator</Text>
+            {saving ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.addButtonText}>+ Add Coordinator</Text>
+            )}
           </Pressable>
         </View>
 
@@ -163,24 +241,20 @@ export default function CoordinatorsScreen() {
             Coordinator List ({coordinators.length})
           </Text>
 
-          {coordinators.length === 0 ? (
+          {loading ? (
+            <ActivityIndicator color="#75A7FF" />
+          ) : coordinators.length === 0 ? (
             <Text style={styles.emptyText}>No coordinators added yet.</Text>
           ) : (
-            coordinators.map((coordinator) => {
-              const department = departments.find(
-                (item) => item.id === coordinator.departmentId,
-              );
-
-              return (
-                <View key={coordinator.id} style={styles.coordinatorItem}>
-                  <Text style={styles.coordinatorName}>{coordinator.name}</Text>
-                  <Text style={styles.detailText}>{coordinator.email}</Text>
-                  <Text style={styles.departmentBadge}>
-                    {department?.name || "No department"}
-                  </Text>
-                </View>
-              );
-            })
+            coordinators.map((coordinator) => (
+              <View key={coordinator.id} style={styles.coordinatorItem}>
+                <Text style={styles.coordinatorName}>{coordinator.name}</Text>
+                <Text style={styles.detailText}>{coordinator.email}</Text>
+                <Text style={styles.departmentBadge}>
+                  {coordinator.department?.name || "No department"}
+                </Text>
+              </View>
+            ))
           )}
         </View>
       </View>

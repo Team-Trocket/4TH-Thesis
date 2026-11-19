@@ -1,6 +1,7 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -9,30 +10,68 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { useAppData } from "../../context/AppDataContext";
+import { apiRequest } from "../../services/api";
+
+interface Department {
+  id: number;
+  name: string;
+}
 
 export default function DepartmentsScreen() {
   const [departmentName, setDepartmentName] = useState("");
-  const { departments, addDepartment } = useAppData();
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  const handleAddDepartment = () => {
-    if (!departmentName.trim()) {
+  // Load departments from Laravel
+  const fetchDepartments = async () => {
+    try {
+      const response = await apiRequest("/departments", "GET", undefined, true);
+
+      const departmentList = response.departments;
+
+      setDepartments(Array.isArray(departmentList) ? departmentList : []);
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        error instanceof Error ? error.message : "Unable to load departments.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDepartments();
+  }, []);
+
+  // Add department through Laravel
+  const handleAddDepartment = async () => {
+    const cleanName = departmentName.trim();
+
+    if (!cleanName) {
       Alert.alert("Required", "Please enter a department name.");
       return;
     }
 
-    const added = addDepartment(departmentName);
+    try {
+      setSaving(true);
 
-    if (!added) {
+      await apiRequest("/departments", "POST", { name: cleanName }, true);
+
+      setDepartmentName("");
+
+      await fetchDepartments();
+
+      Alert.alert("Success", "Department added successfully.");
+    } catch (error) {
       Alert.alert(
-        "Department already exists",
-        "Please enter a different department name.",
+        "Unable to Add Department",
+        error instanceof Error ? error.message : "Something went wrong.",
       );
-      return;
+    } finally {
+      setSaving(false);
     }
-
-    setDepartmentName("");
-    Alert.alert("Success", "Department added successfully.");
   };
 
   return (
@@ -56,10 +95,19 @@ export default function DepartmentsScreen() {
             placeholderTextColor="#8B98AD"
             value={departmentName}
             onChangeText={setDepartmentName}
+            editable={!saving}
           />
 
-          <Pressable style={styles.addButton} onPress={handleAddDepartment}>
-            <Text style={styles.addButtonText}>+ Add Department</Text>
+          <Pressable
+            style={[styles.addButton, saving && styles.buttonDisabled]}
+            onPress={handleAddDepartment}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.addButtonText}>+ Add Department</Text>
+            )}
           </Pressable>
         </View>
 
@@ -68,7 +116,9 @@ export default function DepartmentsScreen() {
             Department List ({departments.length})
           </Text>
 
-          {departments.length === 0 ? (
+          {loading ? (
+            <ActivityIndicator color="#FFFFFF" size="large" />
+          ) : departments.length === 0 ? (
             <Text style={styles.emptyText}>No departments added yet.</Text>
           ) : (
             departments.map((department) => (
@@ -135,6 +185,9 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 8,
     alignItems: "center",
+  },
+  buttonDisabled: {
+    opacity: 0.7,
   },
   addButtonText: {
     color: "#FFFFFF",

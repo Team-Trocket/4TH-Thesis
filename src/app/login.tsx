@@ -1,33 +1,31 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
-import { useAppData } from "../context/AppDataContext";
-
-const ADMIN_EMAIL = "reydanniel.loyola@gmail.com";
-const ADMIN_PASSWORD = "hash_black12345";
+import { apiRequest } from "../services/api";
 
 export default function LoginScreen() {
-  const { coordinators } = useAppData();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const cleanEmail = email.trim().toLowerCase();
 
-    if (!cleanEmail || !password.trim()) {
+    if (!cleanEmail || !password) {
       Alert.alert(
         "Missing Information",
         "Please enter your email and password.",
@@ -35,27 +33,45 @@ export default function LoginScreen() {
       return;
     }
 
-    // Admin login
-    if (cleanEmail === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      router.replace("/admin/admin_dashboard");
-      return;
+    try {
+      setLoading(true);
+
+      // Send login credentials to Laravel
+      const response = await apiRequest("/login", "POST", {
+        email: cleanEmail,
+        password: password,
+      });
+
+      // Save authentication token and user information
+      await AsyncStorage.setItem("auth_token", response.token);
+      await AsyncStorage.setItem("auth_user", JSON.stringify(response.user));
+
+      // Redirect based on user role
+      if (response.user.role === "admin") {
+        router.replace("/admin/admin_dashboard");
+      } else if (response.user.role === "coordinator") {
+        router.replace("/coordinator/coordinator_dashboard");
+      } else if (response.user.role === "student") {
+        router.replace("/student/student_dashboard" as any);
+      } else {
+        await AsyncStorage.removeItem("auth_token");
+        await AsyncStorage.removeItem("auth_user");
+
+        Alert.alert(
+          "Login Failed",
+          "Your account has an invalid role. Please contact the system administrator.",
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        "Login Failed",
+        error instanceof Error
+          ? error.message
+          : "Unable to connect to the server. Please try again.",
+      );
+    } finally {
+      setLoading(false);
     }
-
-    // Coordinator login
-    const coordinator = coordinators.find(
-      (item) =>
-        item.email.toLowerCase() === cleanEmail && item.password === password,
-    );
-
-    if (coordinator) {
-      router.replace("/coordinator/coordinator_dashboard");
-      return;
-    }
-
-    Alert.alert(
-      "Login Failed",
-      "Incorrect email or password. Please check your login information.",
-    );
   };
 
   return (
@@ -94,6 +110,7 @@ export default function LoginScreen() {
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
+            editable={!loading}
           />
 
           <Text style={styles.label}>Password</Text>
@@ -106,9 +123,13 @@ export default function LoginScreen() {
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
+              editable={!loading}
             />
 
-            <Pressable onPress={() => setShowPassword(!showPassword)}>
+            <Pressable
+              onPress={() => setShowPassword(!showPassword)}
+              disabled={loading}
+            >
               <Text style={styles.showPassword}>
                 {showPassword ? "Hide" : "Show"}
               </Text>
@@ -118,11 +139,17 @@ export default function LoginScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.loginButton,
-              pressed && styles.buttonPressed,
+              pressed && !loading && styles.buttonPressed,
+              loading && styles.buttonDisabled,
             ]}
             onPress={handleLogin}
+            disabled={loading}
           >
-            <Text style={styles.loginButtonText}>Sign In</Text>
+            {loading ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.loginButtonText}>Sign In</Text>
+            )}
           </Pressable>
 
           <Text style={styles.footerNote}>
@@ -251,6 +278,9 @@ const styles = StyleSheet.create({
   },
   buttonPressed: {
     opacity: 0.8,
+  },
+  buttonDisabled: {
+    opacity: 0.7,
   },
   loginButtonText: {
     color: "#FFFFFF",
