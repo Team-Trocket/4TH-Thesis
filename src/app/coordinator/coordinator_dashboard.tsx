@@ -1,216 +1,129 @@
-import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, useWindowDimensions } from "react-native";
 
-export default function CoordinatorDashboard() {
-  return (
-    <ScrollView style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.welcome}>Welcome!</Text>
-            <Text style={styles.subtitle}>Coordinator Dashboard</Text>
-          </View>
+import CoordinatorDashboardView, {
+  RecentTask,
+} from "../../components/coordinator/CoordinatorDashboardView";
 
-          <View style={styles.profile}>
-            <Text style={styles.profileName}>Coordinator</Text>
-            <Text style={styles.profileRole}>Department Coordinator</Text>
-          </View>
-        </View>
+import { apiRequest } from "../../services/api";
 
-        <View style={styles.departmentCard}>
-          <Text style={styles.cardLabel}>YOUR DEPARTMENT</Text>
-          <Text style={styles.departmentName}>Department will appear here</Text>
-          <Text style={styles.departmentDescription}>
-            You can manage students and OJT activities assigned to your
-            department.
-          </Text>
-        </View>
+interface DashboardResponse {
+  department: {
+    id: number;
+    name: string;
+  } | null;
 
-        <Text style={styles.sectionTitle}>Department Overview</Text>
+  stats: {
+    students: number;
+    companies: number;
+    total_assignments: number;
+    active_assignments: number;
+    pending_tasks: number;
+  };
 
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Total Students</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Assigned to Companies</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Pending Tasks</Text>
-          </View>
-        </View>
-
-        <Text style={styles.sectionTitle}>Management</Text>
-
-        <Pressable
-          style={styles.actionCard}
-          onPress={() => router.push("./coordinator/students")}
-        >
-          <Text style={styles.actionTitle}>Manage Students</Text>
-          <Text style={styles.actionDescription}>
-            Add student accounts and manage your department's students.
-          </Text>
-          <Text style={styles.actionArrow}>→</Text>
-        </Pressable>
-
-        <Pressable style={styles.actionCard}>
-          <Text style={styles.actionTitle}>Manage OJT Companies</Text>
-          <Text style={styles.actionDescription}>
-            View companies and manage student OJT assignments.
-          </Text>
-        </Pressable>
-
-        <Pressable style={styles.actionCard}>
-          <Text style={styles.actionTitle}>Review Student Tasks</Text>
-          <Text style={styles.actionDescription}>
-            Check submitted tasks and student accomplishments.
-          </Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.logoutButton}
-          onPress={() => router.replace("/")}
-        >
-          <Text style={styles.logoutText}>Log Out</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
-  );
+  recent_tasks: RecentTask[];
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0B1730",
-  },
-  content: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-    padding: 24,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 15,
-    marginBottom: 28,
-  },
-  welcome: {
-    color: "#FFFFFF",
-    fontSize: 30,
-    fontWeight: "bold",
-  },
-  subtitle: {
-    color: "#A9B9D3",
-    fontSize: 15,
-    marginTop: 5,
-  },
-  profile: {
-    alignItems: "flex-end",
-  },
-  profileName: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  profileRole: {
-    color: "#A9B9D3",
-    fontSize: 13,
-    marginTop: 4,
-  },
-  departmentCard: {
-    backgroundColor: "#203B63",
-    padding: 24,
-    borderRadius: 12,
-    marginBottom: 28,
-  },
-  cardLabel: {
-    color: "#8FB8FF",
-    fontSize: 12,
-    fontWeight: "bold",
-    letterSpacing: 1,
-  },
-  departmentName: {
-    color: "#FFFFFF",
-    fontSize: 23,
-    fontWeight: "bold",
-    marginTop: 10,
-  },
-  departmentDescription: {
-    color: "#C2D0E5",
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
-  },
-  sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 15,
-  },
-  statsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 15,
-    marginBottom: 30,
-  },
-  statCard: {
-    flex: 1,
-    minWidth: 150,
-    backgroundColor: "#162642",
-    padding: 20,
-    borderRadius: 10,
-  },
-  statNumber: {
-    color: "#FFFFFF",
-    fontSize: 28,
-    fontWeight: "bold",
-  },
-  statLabel: {
-    color: "#A9B9D3",
-    fontSize: 13,
-    marginTop: 7,
-  },
-  actionCard: {
-    backgroundColor: "#162642",
-    padding: 20,
-    borderRadius: 10,
-    marginBottom: 12,
-  },
-  actionTitle: {
-    color: "#FFFFFF",
-    fontSize: 17,
-    fontWeight: "bold",
-  },
-  actionDescription: {
-    color: "#A9B9D3",
-    fontSize: 14,
-    marginTop: 7,
-    lineHeight: 20,
-  },
-  actionArrow: {
-    color: "#75A7FF",
-    fontSize: 22,
-    marginTop: 8,
-  },
-  logoutButton: {
-    backgroundColor: "#9D3545",
-    padding: 15,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 20,
-    marginBottom: 25,
-  },
-  logoutText: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
-    fontSize: 15,
-  },
-});
+export default function CoordinatorDashboardScreen() {
+  const { width } = useWindowDimensions();
+
+  const isMobile = width < 768;
+  const isTablet = width >= 768 && width < 1100;
+
+  const [coordinatorName, setCoordinatorName] = useState("");
+  const [departmentName, setDepartmentName] = useState("");
+
+  const [studentsCount, setStudentsCount] = useState(0);
+  const [companiesCount, setCompaniesCount] = useState(0);
+  const [assignmentsCount, setAssignmentsCount] = useState(0);
+  const [activeAssignmentsCount, setActiveAssignmentsCount] = useState(0);
+  const [pendingTasksCount, setPendingTasksCount] = useState(0);
+
+  const [recentTasks, setRecentTasks] = useState<RecentTask[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const storedUser = await AsyncStorage.getItem("auth_user");
+
+      if (storedUser) {
+        const user = JSON.parse(storedUser);
+        setCoordinatorName(user.name || "Coordinator");
+      }
+
+      const response = (await apiRequest(
+        "/coordinator/dashboard",
+        "GET",
+        undefined,
+        true,
+      )) as DashboardResponse;
+
+      setDepartmentName(response.department?.name || "Not assigned");
+
+      setStudentsCount(response.stats?.students || 0);
+      setCompaniesCount(response.stats?.companies || 0);
+      setAssignmentsCount(response.stats?.total_assignments || 0);
+      setActiveAssignmentsCount(response.stats?.active_assignments || 0);
+      setPendingTasksCount(response.stats?.pending_tasks || 0);
+
+      setRecentTasks(response.recent_tasks || []);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load coordinator dashboard.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const handleNavigation = (destination: string) => {
+    setSidebarVisible(false);
+
+    const pageNames: Record<string, string> = {
+      students: "Manage Students",
+      companies: "Manage Companies",
+      assignments: "OJT Assignments",
+      tasks: "Task Monitoring",
+    };
+
+    Alert.alert(
+      "Coming Soon",
+      `${pageNames[destination] || "This page"} will be available when we build that section.`,
+    );
+  };
+
+  return (
+    <CoordinatorDashboardView
+      coordinatorName={coordinatorName}
+      departmentName={departmentName}
+      studentsCount={studentsCount}
+      companiesCount={companiesCount}
+      assignmentsCount={assignmentsCount}
+      activeAssignmentsCount={activeAssignmentsCount}
+      pendingTasksCount={pendingTasksCount}
+      recentTasks={recentTasks}
+      loading={loading}
+      error={error}
+      isMobile={isMobile}
+      isTablet={isTablet}
+      sidebarVisible={sidebarVisible}
+      onOpenSidebar={() => setSidebarVisible(true)}
+      onCloseSidebar={() => setSidebarVisible(false)}
+      onRefresh={loadDashboard}
+      onNavigate={handleNavigation}
+    />
+  );
+}

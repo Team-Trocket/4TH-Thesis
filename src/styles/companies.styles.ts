@@ -1,0 +1,296 @@
+import { StyleSheet } from "react-native";
+import { Colors, FontSize, Radius, Spacing } from "../theme/theme";
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    flexDirection: "row",
+    backgroundColor: Colors.background,
+    minHeight: "100%",
+  },
+  main: {
+    flex: 1,
+    minWidth: 0,
+  },
+  content: {
+    width: "100%",
+    maxWidth: 1500,
+    alignSelf: "center",
+    padding: Spacing.xxxl,
+    gap: Spacing.xxl,
+  },
+  mobileContent: {
+    padding: Spacing.lg,
+    gap: Spacing.lg,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Spacing.md,
+  },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+    flex: 1,
+  },
+  menuButton: {
+    width: 42,
+    height: 42,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  menuText: {
+    color: Colors.sand,
+    fontSize: 22,
+  },
+  eyebrow: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.xs,
+    fontWeight: "700",
+    letterSpacing: 1.5,
+  },
+  title: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.xxl,
+    fontWeight: "800",
+    marginTop: 3,
+  },
+  addButton: {
+    backgroundColor: Colors.electricBlue,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    borderRadius: Radius.md,
+  },
+  addButtonText: {
+    color: Colors.white,
+    fontSize: FontSize.sm,
+    fontWeight: "800",
+  },
+  statsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.md,
+  },
+  statCard: {
+    flex: 1,
+    minWidth: 145,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.lg,
+    padding: Spacing.xl,
+    gap: Spacing.sm,
+  },
+  statLabel: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+  },
+  statValue: {
+    color: Colors.textPrimary,
+    fontSize: 28,
+    fontWeight: "800",
+  },
+  toolbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+    flexWrap: "wrap",
+  },
+  searchInput: {
+    flex: 1,
+    minWidth: 180,
+    backgroundColor: Colors.surface,
+    color: Colors.textPrimary,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: 14,
+    fontSize: FontSize.sm,
+  },
+  departmentTag: {
+    backgroundColor: Colors.surfaceLight,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: Radius.md,
+  },
+  departmentText: {
+    color: Colors.sand,
+    fontSize: FontSize.sm,
+    fontWeight: "700",
+  },
+  list: {
+    gap: Spacing.md,
+  },
+  companyCard: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.lg,
+    padding: Spacing.xl,
+    gap: Spacing.lg,
+  },
+  companyTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+  },
+  companyIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.surfaceLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  companyIconText: {
+    fontSize: 22,
+  },
+  companyInfo: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  companyName: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.md,
+    fontWeight: "800",
+  },
+  companyIndustry: {
+    color: Colors.electricBlue,
+    fontSize: FontSize.xs,
+    fontWeight: "700",
+  },
+  companyDetails: {
+    gap: Spacing.sm,
+  },
+  detailRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: Spacing.sm,
+  },
+  detailIcon: {
+    color: Colors.sand,
+    fontSize: FontSize.sm,
+    width: 22,
+  },
+  detailText: {
+    flex: 1,
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+    lineHeight: 20,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: Spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    paddingTop: Spacing.md,
+  },
+  actionButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    backgroundColor: Colors.surfaceLight,
+    borderRadius: Radius.sm,
+  },
+  editText: {
+    color: Colors.electricBlue,
+    fontSize: FontSize.xs,
+    fontWeight: "800",
+  },
+  deleteText: {
+    color: Colors.danger,
+    fontSize: FontSize.xs,
+    fontWeight: "800",
+  },
+  emptyState: {
+    alignItems: "center",
+    padding: Spacing.xxxl,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    gap: Spacing.sm,
+  },
+  emptyTitle: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.md,
+    fontWeight: "700",
+  },
+  emptyText: {
+    color: Colors.textMuted,
+    fontSize: FontSize.sm,
+    textAlign: "center",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.7)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: Spacing.lg,
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: 520,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.xl,
+    padding: Spacing.xl,
+    gap: Spacing.lg,
+  },
+  modalTitle: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.xl,
+    fontWeight: "800",
+  },
+  modalSubtitle: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+  },
+  fieldGroup: {
+    gap: Spacing.sm,
+  },
+  label: {
+    color: Colors.sand,
+    fontSize: FontSize.sm,
+    fontWeight: "700",
+  },
+  input: {
+    backgroundColor: Colors.inputBackground,
+    color: Colors.inputText,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
+    fontSize: FontSize.sm,
+  },
+  modalActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: Spacing.md,
+  },
+  cancelButton: {
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.surfaceLight,
+  },
+  cancelText: {
+    color: Colors.textPrimary,
+    fontWeight: "700",
+  },
+  saveButton: {
+    paddingHorizontal: 22,
+    paddingVertical: 13,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.electricBlue,
+  },
+  saveText: {
+    color: Colors.white,
+    fontWeight: "800",
+  },
+});
+
+export default styles;
